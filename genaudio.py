@@ -2,7 +2,7 @@
 """掃描 audio/ 資料夾，重新產生 audio.js。用法：python3 genaudio.py
 檔名規則：<系列id>-01.mp3 … -10.mp3（id：example standard king glory system heal peace thanks praise shepherd sleep）"""
 import os,re
-ids=['example', 'standard', 'king', 'glory', 'system', 'heal', 'peace', 'thanks', 'praise', 'shepherd', 'sleep']
+ids=['example', 'standard', 'spirit', 'king', 'glory', 'system', 'heal', 'peace', 'thanks', 'praise', 'shepherd', 'sleep']
 have={i:[] for i in ids}
 for f in sorted(os.listdir('audio') if os.path.isdir('audio') else []):
     m=re.match(r'^([a-z]+)-(\d\d)\.mp3$',f)

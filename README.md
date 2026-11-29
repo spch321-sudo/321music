@@ -1,3 +1,7 @@
+# v2026.1129.4：新增「聖靈是我的引導」系列（id: spirit，大提琴與長笛，10 首）；共 12 個系列、120 首
+
+---
+
 # v2026.1129.3：內建音檔（大陸家人不需 YouTube）
 
 1. 把每首 mp3 放進 `audio/`，檔名 `系列id-01.mp3`～`-10.mp3`（id：example standard king glory system heal peace thanks praise shepherd sleep）。

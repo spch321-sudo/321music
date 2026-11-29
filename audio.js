@@ -2,6 +2,7 @@
 window.A321 = {
   example: { have: [] },
   standard: { have: [] },
+  spirit: { have: [] },
   king: { have: [] },
   glory: { have: [] },
   system: { have: [] },
