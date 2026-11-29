@@ -42,6 +42,7 @@
     timer: ['🌙 睡眠定時', '🌙 Sleep timer'], timerOn: ['🌙 定時', '🌙 Timer'], minLeft: ['{0} 分', '{0} min'],
     noVideo: ['這一首的 YouTube 影片連結還沒有加入。你可以先閱讀下面的靈修文章。', 'The YouTube link for this piece has not been added yet. You can read the devotional below.'],
     enNote: ['', 'The devotional text below is in Chinese (CUV). Tap “Ask Xiaozhi” for an English devotional on this piece.'],
+    srcAu: ['音源：內建音檔（點此改用 YouTube）', 'Source: built-in audio (tap for YouTube)'], srcYt: ['音源：YouTube（點此改用內建音檔）', 'Source: YouTube (tap for built-in audio)'], auErr: ['音檔載入失敗，請稍後再試', 'Audio failed to load. Please try again.'],
     cite: ['（和合本）', ' (CUV)'],
     hThink: ['默想', 'Reflect'], h321: ['321 的光', 'The 321 light'], hPractice: ['操練', 'Practice'], hPray: ['禱告', 'Prayer'],
     doneBtn: ['我已默想這一首', 'I have meditated on this piece'], undoBtn: ['✓ 已默想（再按取消）', '✓ Meditated (tap to undo)'],
@@ -103,7 +104,7 @@
   }
   function tKey(k) { if (!isEN()) return X(k); return k.replace(/ 大調/g, ' major').replace(/ 小調/g, ' minor').replace(/轉/g, ' to '); }
 
-  var S = { font: lget('font', 19), theme: lget('theme', 'auto'), auto: lget('auto', true), done: lget('done', {}), skipHash: false };
+  var S = { font: lget('font', 19), theme: lget('theme', 'auto'), auto: lget('auto', true), src: lget('src', 'au'), done: lget('done', {}), skipHash: false };
   var CUR = null;
   var yt = null, ytReady = false, ytLoading = false, pending = null, playing = false;
   var timer = { end: 0, tick: null, vol: null };
@@ -116,6 +117,11 @@
     return { id: id, list: v.list || '' };
   }
   function hasVideo(sid, i) { var v = vinfo(sid, i); return !!(v.id || v.list); }
+  function hasAudio(sid, i) { var a = window.A321 && window.A321[sid]; return !!(a && a.have && a.have.indexOf(i + 1) >= 0); }
+  function audioUrl(sid, i) { return 'audio/' + sid + '-' + pad(i + 1) + '.mp3'; }
+  function hasMedia(sid, i) { return hasVideo(sid, i) || hasAudio(sid, i); }
+  function useAu(sid, i) { return hasAudio(sid, i) && (S.src !== 'yt' || !hasVideo(sid, i)); }
+  function curAu() { return CUR && useAu(CUR.sid, CUR.i); }
   function doneCount(sid) { return (S.done[sid] || []).length; }
   function isDone(sid, i) { return (S.done[sid] || []).indexOf(i) >= 0; }
 
@@ -174,6 +180,15 @@
   function syncRoute() { var h = '#/s/' + CUR.sid + '/' + (CUR.i + 1); if (location.hash !== h) { S.skipHash = true; location.hash = h; } render(); }
   function loadTrack(sid, i, auto) {
     CUR = { sid: sid, i: i };
+    var au = $('au');
+    if (useAu(sid, i)) {
+      if (yt && ytReady) { try { yt.pauseVideo(); } catch (e) { } }
+      pending = null;
+      if (au.getAttribute('data-k') !== sid + i) { au.setAttribute('data-k', sid + i); au.src = audioUrl(sid, i); }
+      if (auto) { var pp = au.play(); if (pp && pp['catch']) pp['catch'](function () { }); }
+      updateTransport(); return;
+    }
+    try { au.pause(); } catch (e) { }
     var v = vinfo(sid, i);
     if (!v.id && !v.list) { if (yt && ytReady) { try { yt.stopVideo(); } catch (e) { } } playing = false; updateTransport(); return; }
     if (!yt) { pending = { sid: sid, i: i, auto: auto }; loadApi(); if (window.YT && window.YT.Player) makePlayer(); return; }
@@ -186,7 +201,8 @@
   }
   function togglePlay() {
     if (!CUR) return;
-    if (!hasVideo(CUR.sid, CUR.i)) { toast(T('noVideoToast')); return; }
+    if (!hasMedia(CUR.sid, CUR.i)) { toast(T('noVideoToast')); return; }
+    if (curAu()) { var a = $('au'); if (a.paused) { var pp = a.play(); if (pp && pp['catch']) pp['catch'](function () { }); } else a.pause(); return; }
     if (!yt || !ytReady) { loadTrack(CUR.sid, CUR.i, true); return; }
     try { var st = yt.getPlayerState(); if (st === 1 || st === 3) yt.pauseVideo(); else yt.playVideo(); } catch (e) { }
   }
@@ -206,6 +222,24 @@
       navigator.mediaSession.setActionHandler('nexttrack', function () { step(1); });
     } catch (e) { }
   }
+  function fmt(t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + pad(t % 60); }
+  function initAudio() {
+    var a = $('au');
+    a.onplay = function () { playing = true; mediaSession(); updateTransport(); };
+    a.onpause = function () { playing = false; updateTransport(); };
+    a.onerror = function () { if (a.getAttribute('data-k')) toast(T('auErr')); };
+    a.ontimeupdate = function () {
+      var sk = $('aSeek'); if (!sk || !a.duration) return;
+      if (!sk.getAttribute('data-d')) sk.value = Math.round(a.currentTime / a.duration * 1000);
+      $('aCur').textContent = fmt(a.currentTime); $('aDur').textContent = fmt(a.duration);
+    };
+    a.onended = function () {
+      playing = false; if (!CUR) return; markDone(CUR.sid, CUR.i);
+      if (S.auto) { var s = ser(CUR.sid); if (CUR.i + 1 < s.tracks.length) { loadTrack(CUR.sid, CUR.i + 1, true); syncRoute(); } else toast(T('seriesDone')); }
+      updateTransport();
+    };
+    document.addEventListener('input', function (e) { if (e.target.id === 'aSeek' && a.duration) { a.currentTime = e.target.value / 1000 * a.duration; } }, false);
+  }
   function markDone(sid, i) {
     var a = S.done[sid] || []; if (a.indexOf(i) < 0) { a.push(i); S.done[sid] = a; lset('done', S.done); }
   }
@@ -223,13 +257,13 @@
     loop(); updateTransport();
   }
   function fadeOut() {
-    timer.end = 0; var v = 100;
-    try { v = yt.getVolume(); } catch (e) { }
+    timer.end = 0; var A = curAu(), a = $('au'), v = 100;
+    if (A) v = a.volume * 100; else { try { v = yt.getVolume(); } catch (e) { } }
     var start = v;
     timer.vol = setInterval(function () {
       v -= start / 20;
-      if (v <= 1) { clearInterval(timer.vol); try { yt.pauseVideo(); yt.setVolume(start); } catch (e) { } updateTransport(); return; }
-      try { yt.setVolume(v); } catch (e) { }
+      if (v <= 1) { clearInterval(timer.vol); if (A) { a.pause(); a.volume = start / 100; } else { try { yt.pauseVideo(); yt.setVolume(start); } catch (e) { } } updateTransport(); return; }
+      if (A) a.volume = Math.max(0, v / 100); else { try { yt.setVolume(v); } catch (e) { } }
     }, 1000);
   }
   function timerMenu() {
@@ -253,7 +287,7 @@
   function renderMini() {
     var m = $('mini'), r = route();
     var onTrack = r.v === 'track' && CUR && r.sid === CUR.sid && r.i === CUR.i;
-    if (!CUR || !hasVideo(CUR.sid, CUR.i) || onTrack || (!playing && !yt)) { m.className = 'mini'; return; }
+    if (!CUR || !hasMedia(CUR.sid, CUR.i) || onTrack || (!playing && !yt)) { m.className = 'mini'; return; }
     var s = ser(CUR.sid);
     m.className = 'mini on';
     m.innerHTML = '<div class="mi" data-go="#/s/' + CUR.sid + '/' + (CUR.i + 1) + '"><b>' + esc(tTitle(s, CUR.i)) + '</b><span>' + esc(sName(s)) + '・' + esc(T('miniNo', CUR.i + 1)) + '</span></div><button id="mP" aria-label="' + esc(T('miniPP')) + '">' + (playing ? '⏸' : '▶') + '</button><button id="mN" aria-label="' + esc(T('miniNext')) + '">⏭</button>';
@@ -301,8 +335,9 @@
     h += '<div class="thead" style="--c:' + s.color + '"><small>' + esc(T('trackHead', r.i + 1, n, tKey(t.key))) + '</small><h1>' + esc(tTitle(s, r.i)) + '</h1><span class="mood">' + esc(tMood(s, r.i)) + '</span></div>';
     h += '<div id="slot"></div>';
     h += '<div class="trans"><button class="btn sm ghost" id="bPrev">' + esc(T('prev')) + '</button><button class="btn sm" id="bPlay"></button><button class="btn sm ghost" id="bNext">' + esc(T('next')) + '</button></div>';
-    h += '<div class="chips"><button class="chip" id="bAuto"></button><button class="chip" id="bTimer"></button></div>';
-    if (!hasVideo(s.id, r.i)) h += '<div class="warn">' + esc(T('noVideo')) + '</div>';
+    h += '<div class="chips"><button class="chip" id="bAuto"></button><button class="chip" id="bTimer"></button>' + (hasAudio(s.id, r.i) && hasVideo(s.id, r.i) ? '<button class="chip" id="bSrc">' + esc(T(useAu(s.id, r.i) ? 'srcAu' : 'srcYt')) + '</button>' : '') + '</div>';
+    if (useAu(s.id, r.i)) h += '<div class="seek"><span id="aCur">0:00</span><input type="range" id="aSeek" min="0" max="1000" value="0" aria-label="seek"><span id="aDur">0:00</span></div>';
+    if (!hasMedia(s.id, r.i)) h += '<div class="warn">' + esc(T('noVideo')) + '</div>';
     if (isEN()) h += '<div class="warn">' + esc(T('enNote')) + '</div>';
     h += '<article class="art"><div class="verse"><p>「' + ex(t.verse) + '」</p><cite>' + esc(tRef(t.ref)) + esc(T('cite')) + '</cite></div>';
     h += '<h2>' + esc(T('hThink')) + '</h2><p>' + ex(t.think) + '</p><h2>' + esc(T('h321')) + '</h2><p>' + ex(t.c321) + '</p><h2>' + esc(T('hPractice')) + '</h2><p>' + ex(t.practice) + '</p><h2>' + esc(T('hPray')) + '</h2><p class="pray">' + ex(t.pray) + '</p></article>';
@@ -323,7 +358,7 @@
     var r = route(), pw = $('pw'), slot = $('slot');
     if (r.v === 'track') {
       if (!CUR || CUR.sid !== r.sid || CUR.i !== r.i) loadTrack(r.sid, r.i, false);
-      var has = hasVideo(r.sid, r.i);
+      var has = hasVideo(r.sid, r.i) && !useAu(r.sid, r.i);
       if (has && slot) {
         slot.style.display = 'block';
         var b = slot.getBoundingClientRect();
@@ -456,6 +491,7 @@
       if (id === 'bPrev') { step(-1); return; }
       if (id === 'bNext' || id === 'mN') { step(1); return; }
       if (id === 'mP') { togglePlay(); return; }
+      if (id === 'bSrc') { var wasP = playing, c0 = CUR; S.src = useAu(c0.sid, c0.i) ? 'yt' : 'au'; lset('src', S.src); try { $('au').pause(); } catch (x) { } $('au').removeAttribute('data-k'); render(); loadTrack(c0.sid, c0.i, wasP); return; }
       if (id === 'bAuto') { S.auto = !S.auto; lset('auto', S.auto); updateTransport(); return; }
       if (id === 'bTimer') { timerMenu(); return; }
       if (id === 'bDone') { var r = route(), a = S.done[r.sid] || [], k = a.indexOf(r.i); if (k >= 0) a.splice(k, 1); else a.push(r.i); S.done[r.sid] = a; lset('done', S.done); render(); toast(T(k >= 0 ? 'cancelled' : 'remembered')); return; }
@@ -492,6 +528,6 @@
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })['catch'](function () { }); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
 
-  applyLook(); render(); setTimeout(checkUpdate, 3000);
+  initAudio(); applyLook(); render(); setTimeout(checkUpdate, 3000);
   window.M321APP = { route: route, render: render, S: S, loadTrack: loadTrack, hasVideo: hasVideo, lang: function () { return LANG; }, setLang: function (l) { LANG = l; lset('lang', l); applyLook(); render(); }, xzOpen: xzOpen };
 })();

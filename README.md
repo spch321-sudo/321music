@@ -1,3 +1,12 @@
+# v2026.1129.3：內建音檔（大陸家人不需 YouTube）
+
+1. 把每首 mp3 放進 `audio/`，檔名 `系列id-01.mp3`～`-10.mp3`（id：example standard king glory system heal peace thanks praise shepherd sleep）。
+2. 建議壓縮：`ffmpeg -i in.wav -b:a 96k -ac 2 example-01.mp3`（約 3 MB／首，110 首約 330 MB，GitHub Pages 上限 1 GB）。
+3. 執行 `python3 genaudio.py` 更新 `audio.js`，再推上 repo。
+4. 有音檔的曲目預設播內建音檔；同時有 YouTube 時，曲目頁可切換音源。沒有 YouTube 也能播。
+
+---
+
 # 321音樂靈修 v2026.1129.2
 
 - 11 個默想音樂系列、共 110 首（新增：榜樣、準則、作王、榮耀、建立屬神的體系、領受醫治、獻上讚美、安歇在牧者懷中）
