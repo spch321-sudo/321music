@@ -1,9 +1,9 @@
 /* 321音樂靈修 —— ES5 */
 (function () {
   'use strict';
-  var APPVER = '2026.1129.4';
+  var APPVER = '2026.1129.5';
   var SER = (window.M321 && window.M321.series) || [];
-  var ORDER = ['example', 'standard', 'spirit', 'king', 'glory', 'system', 'heal', 'peace', 'thanks', 'praise', 'shepherd', 'sleep'];
+  var ORDER = ['example', 'standard', 'spirit', 'king', 'glory', 'system', 'heal', 'peace', 'thanks', 'praise', 'shepherd', 'sleep', 'home', 'child', 'kingdom', 'shine', 'love', 'faith', 'hope'];
   SER.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
   var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', model: 'claude-sonnet-4-6' };
   var $ = function (id) { return document.getElementById(id); };

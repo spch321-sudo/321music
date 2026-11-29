@@ -11,5 +11,12 @@ window.A321 = {
   thanks: { have: [] },
   praise: { have: [] },
   shepherd: { have: [] },
-  sleep: { have: [] }
+  sleep: { have: [] },
+  home: { have: [] },
+  child: { have: [] },
+  kingdom: { have: [] },
+  shine: { have: [] },
+  love: { have: [] },
+  faith: { have: [] },
+  hope: { have: [] }
 };
