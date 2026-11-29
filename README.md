@@ -1,1 +1,25 @@
-# 321music
+# 321音樂靈修 v2026.1129.2
+
+- 11 個默想音樂系列、共 110 首（新增：榜樣、準則、作王、榮耀、建立屬神的體系、領受醫治、獻上讚美、安歇在牧者懷中）
+- 繁／简／EN 切換（右上角「繁」鈕；團契帶 `?lang321=zh|zs|en` 進來會自動套用）。英文模式翻譯介面、系列與曲名、情緒；靈修本文維持中文，可請小智寫英文靈修
+- 小智（右上 ✨ 或曲目頁「問小智這一首」）：依目前曲目與經文回答；禱告採「引導禱告」
+- 新封面首頁與圖示
+- 填影片：編輯 `videos.js`，貼上每首 YouTube 11 碼（或播放清單代碼）
+
+---
+
+# 321音樂靈修
+
+默想音樂系列（YouTube 影片）＋ 每首一篇靈修小品。純靜態 PWA（ES5），可直接放 GitHub Pages。
+
+## 上線
+1. GitHub 新增 repo `321music`（帳號 spch321-sudo），把本資料夾所有檔案放到根目錄。
+2. Settings → Pages → Branch: main / root。網址：https://spch321-sudo.github.io/321music/
+
+## 加入 YouTube 影片
+只改 `videos.js`：每一首貼 11 碼影片 ID（`ids`），或整個系列貼播放清單代碼（`list`）。
+改完把 `version.json`、`sw.js` 的 `VER`、`app.js` 的 `APPVER`、`index.html` 的 `?v=` 四處改成同一個新版本號。
+
+## 新增系列
+複製 `data-peace.js` 改成新系列（id、name、tracks…），在 `index.html` 加一行 script，
+在 `app.js` 的 `ORDER`、`videos.js`、`sw.js` 的 SHELL 各加上該系列。
