@@ -1,5 +1,5 @@
 /* 321音樂靈修 Service Worker —— 網路優先，離線可讀文章 */
-var VER = '2026.1129.5-st1205-eco1230';
+var VER = '2026.1129.5-st1205-eco1230-up1230';
 var V = 'mus321-' + VER;
 var PFX = 'mus321-';
 var SHELL = ['./', './index.html', './eco321.js', './app.js', './data-example.js', './data-standard.js', './data-spirit.js', './data-king.js', './data-glory.js', './data-system.js', './data-heal.js', './data-peace.js', './data-thanks.js', './data-praise.js', './data-shepherd.js', './data-sleep.js', './data-home.js', './data-child.js', './data-kingdom.js', './data-shine.js', './data-love.js', './data-faith.js', './data-hope.js', './en.js', './sc.js', './videos.js', './audio.js', './manifest.json', './cover.jpg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
