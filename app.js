@@ -1,7 +1,7 @@
 /* 321音樂靈修 —— ES5 */
 (function () {
   'use strict';
-  var APPVER = '2026.1129.5-st1205-eco1230-up1230-hub1230';
+  var APPVER = '2026.1129.5-st1205-eco1230-up1230-hub1230-td1230';
   var SER = (window.M321 && window.M321.series) || [];
   var ORDER = ['example', 'standard', 'spirit', 'king', 'glory', 'system', 'heal', 'peace', 'thanks', 'praise', 'shepherd', 'sleep', 'home', 'child', 'kingdom', 'shine', 'love', 'faith', 'hope'];
   SER.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
